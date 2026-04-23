@@ -200,12 +200,18 @@ export default function LocationsPage() {
       />
 
       <div className="flex-1 min-h-0">
-        <div className="h-full px-16 py-6 flex gap-10">
-          {/* Left column: list OR detail */}
+        <div className="h-full px-4 md:px-16 py-3 md:py-6 flex gap-0 md:gap-10">
+          {/* Left column: list OR detail.
+              Visible on mobile when there's no map to show
+              (either because the user is in list mode, or because a
+              detail is open — detail always replaces the list column). */}
           <div
-            className={`${
-              mapVisible ? 'w-1/2' : 'w-full max-w-4xl mx-auto'
-            } flex flex-col min-h-0`}>
+            className={`
+              ${!mapVisible || selectedId !== null ? 'flex' : 'hidden md:flex'}
+              w-full
+              ${mapVisible ? 'md:w-1/2' : 'md:w-full md:max-w-4xl md:mx-auto'}
+              flex-col min-h-0
+            `}>
             <div className="flex-1 overflow-y-auto pr-1">
               {selectedId !== null ? (
                 <div className="h-full rounded-xl border border-gray-200 bg-white overflow-hidden">
@@ -228,62 +234,73 @@ export default function LocationsPage() {
             </div>
           </div>
 
-          {/* Right column: map */}
-          {mapVisible && (
-            <div className="w-1/2 flex flex-col min-h-0">
-              <div className="flex-1 rounded-xl overflow-hidden border border-gray-200 bg-white relative">
-                {settings.initialView.mode === 'user' && userLocationError && (
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 rounded-full bg-amber-100 text-amber-800 text-xs px-3 py-1 shadow">
-                    Location unavailable: {userLocationError}. Falling back to
-                    region default.
-                  </div>
-                )}
-                <LocationsMap
-                  data={geojsonData}
-                  queryIdentity={queryIdentity}
-                  hasActiveFilterOrSearch={hasActiveFilterOrSearch}
-                  isDataFetching={isGeoJsonFetching}
-                  focusedId={selectedId}
-                  focusedCoordinate={focusedCoordinate}
-                  resetViewToken={resetViewToken}
-                  initialView={initialView}
-                  autoTriggerGeolocate={settings.initialView.mode === 'user'}
-                  onSelectLocation={handlePinSelect}
-                  onFocusComplete={() => setFocusedCoordinate(null)}
-                  onViewChange={handleMapViewChange}
-                  onUserLocation={handleUserLocation}
-                  onUserLocationError={handleUserLocationError}
-                />
-              </div>
-              <div className="flex justify-end pt-2">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-dark"
-                  onClick={() => {
-                    // POC stub — real CSV export would stream /api/locations all pages
-                    // and convert to CSV on the client.
-                    // eslint-disable-next-line no-alert
-                    alert('CSV export is a stub in this POC.');
-                  }}>
-                  Download CSV
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                </button>
-              </div>
+          {/* Right column: map.
+              On mobile hidden when a detail is open (detail takes over);
+              on desktop always visible whenever mapVisible. */}
+          <div
+            className={`
+              ${
+                mapVisible
+                  ? selectedId !== null
+                    ? 'hidden md:flex'
+                    : 'flex'
+                  : 'hidden'
+              }
+              w-full md:w-1/2
+              flex-col min-h-0
+            `}>
+            <div className="flex-1 rounded-xl overflow-hidden border border-gray-200 bg-white relative">
+              {settings.initialView.mode === 'user' && userLocationError && (
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 rounded-full bg-amber-100 text-amber-800 text-xs px-3 py-1 shadow">
+                  Location unavailable: {userLocationError}. Falling back to
+                  region default.
+                </div>
+              )}
+              <LocationsMap
+                data={geojsonData}
+                queryIdentity={queryIdentity}
+                hasActiveFilterOrSearch={hasActiveFilterOrSearch}
+                isDataFetching={isGeoJsonFetching}
+                focusedId={selectedId}
+                focusedCoordinate={focusedCoordinate}
+                resetViewToken={resetViewToken}
+                initialView={initialView}
+                autoTriggerGeolocate={settings.initialView.mode === 'user'}
+                onSelectLocation={handlePinSelect}
+                onFocusComplete={() => setFocusedCoordinate(null)}
+                onViewChange={handleMapViewChange}
+                onUserLocation={handleUserLocation}
+                onUserLocationError={handleUserLocationError}
+              />
             </div>
-          )}
+            <div className="hidden md:flex justify-end pt-2">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-dark"
+                onClick={() => {
+                  // POC stub — real CSV export would stream /api/locations all pages
+                  // and convert to CSV on the client.
+                  // eslint-disable-next-line no-alert
+                  alert('CSV export is a stub in this POC.');
+                }}>
+                Download CSV
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

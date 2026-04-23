@@ -86,6 +86,42 @@ function SettingsIcon() {
   );
 }
 
+function ListMapSegmented({
+  mapVisible,
+  onChange,
+}: {
+  mapVisible: boolean;
+  onChange: (visible: boolean) => void;
+}) {
+  const base =
+    'px-4 py-1 text-sm rounded-full transition-colors focus:outline-none';
+  const active = 'bg-white shadow-sm text-gray-900 font-medium';
+  const idle = 'text-gray-600';
+  return (
+    <div
+      role="tablist"
+      aria-label="View mode"
+      className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 p-0.5">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!mapVisible}
+        onClick={() => onChange(false)}
+        className={`${base} ${!mapVisible ? active : idle}`}>
+        List
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={mapVisible}
+        onClick={() => onChange(true)}
+        className={`${base} ${mapVisible ? active : idle}`}>
+        Map
+      </button>
+    </div>
+  );
+}
+
 export default function TabRow({
   activeTab,
   onTabChange,
@@ -98,7 +134,8 @@ export default function TabRow({
 }: TabRowProps) {
   return (
     <div className="border-b border-gray-200 bg-white">
-      <div className="px-16 flex items-center justify-between">
+      {/* Desktop layout */}
+      <div className="hidden md:flex px-16 items-center justify-between">
         <nav className="flex items-center gap-6">
           {TABS.map(tab => {
             const active = tab.key === activeTab;
@@ -159,6 +196,39 @@ export default function TabRow({
             aria-label="POC settings">
             <SettingsIcon />
             <span>Settings</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile layout */}
+      <div className="flex md:hidden px-4 py-2 items-center justify-between gap-2">
+        <ListMapSegmented
+          mapVisible={mapVisible}
+          onChange={onMapVisibleChange}
+        />
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onFiltersPress}
+            aria-label="Filters"
+            className={`relative p-2 rounded-full ${
+              activeFilterCount > 0
+                ? 'text-accent'
+                : 'text-gray-700 hover:text-gray-900'
+            }`}>
+            <FiltersIcon />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-semibold w-4 h-4">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onSettingsPress}
+            aria-label="POC settings"
+            className="p-2 rounded-full text-gray-700 hover:text-gray-900">
+            <SettingsIcon />
           </button>
         </div>
       </div>

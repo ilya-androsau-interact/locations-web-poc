@@ -2,6 +2,11 @@
 
 A web POC mirroring the mobile Locations experience.
 
+**Live demo:** https://ilya-androsau-interact.github.io/locations-web-poc/
+
+Every push to `main` rebuilds and redeploys the static site to GitHub Pages
+via the workflow in `.github/workflows/deploy.yml`.
+
 ## What's in here
 
 - **Next.js 15 / App Router / TypeScript / Tailwind**
@@ -12,15 +17,22 @@ A web POC mirroring the mobile Locations experience.
   - Tunable total point count (default 10 000)
   - Deterministic seeded PRNG so runs are reproducible
 
-## Three data endpoints
+## Three data contracts
 
-| Route | Purpose |
-|-------|---------|
-| `GET /api/locations/geojson` | Slim GeoJSON `FeatureCollection` — every point in the dataset. Fed straight into MapLibre's native clustering source. |
-| `GET /api/locations?offset=&limit=&search=` | Paginated list used by the left sidebar; fat items with name / type / city / country. |
-| `GET /api/locations/:id` | Full detail for a single location (address, email, phone, website, about, headcount). Fetched on row / pin click. |
+The POC mirrors the mobile app's two-tier backend pattern with a third
+"list" contract for the sidebar. In production these would be HTTP
+endpoints; here they're implemented as functions the hooks call directly
+(`src/lib/mock/generator.ts`) so the whole thing can deploy as a
+static site to GitHub Pages.
 
-All three are served by Next.js Route Handlers. The mock generator is a single in-process singleton cached per `(region, count)`.
+| Contract | Hook | Purpose |
+|----------|------|---------|
+| GeoJSON slim | `useLocationsGeoJSON` | Slim `FeatureCollection` — every point for the map. Fed straight into MapLibre's native clustering source. |
+| Paginated list | `useLocations` | Paginated list used by the left sidebar; fat items with name / type / city / country. |
+| Detail | `useLocationDetail(id)` | Full detail for a single location. |
+| Filter facets | `useLocationFilters` | Available filter values + counts for the filter drawer. |
+
+The mock generator is a single in-process singleton cached per `(region, count)`.
 
 ## Tuning the scenario
 
